@@ -155,8 +155,48 @@ query ShipmentPublic($id: String!) {
 AUTHENTICATED_DETAIL_QUERY = """
 query getShipment($shipmentNumber: String!) {
   shipment(shipmentNumber: $shipmentNumber) {
+    preShipper
+    preShipperShipmentNumber
+    inquiryAvailable
+    damageReportability
     sender
     shipmentAlias
+    shipmentImgUrl
+    paymentInformation {
+      isPayable
+      product
+      statusType
+      statusText
+      dueDateText
+    }
+    shipmentUserInfo {
+      pillText
+      shipmentUserInfoDesc
+      shipmentUserInfoTitle
+    }
+    redirectionInformation {
+      infoBoxes {
+        shipmentUserInfoDesc
+      }
+    }
+    deliveryType
+    deliveryTypeText
+    customsInformation {
+      documentUpload {
+        isAvailable
+        instruction {
+          titleText
+          descText
+        }
+      }
+      documentDownload {
+        isAvailable
+      }
+      impediments {
+        titleText
+        descText
+      }
+    }
   }
 }
 """

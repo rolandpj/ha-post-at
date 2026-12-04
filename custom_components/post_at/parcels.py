@@ -14,6 +14,7 @@ def normalize_parcel(
     summary: dict[str, Any],
     detail: dict[str, Any] | None,
     language: str,
+    auth_detail: dict[str, Any] | None = None,
 ) -> Parcel:
     """Build a :class:`Parcel` from one list entry and its public detail.
 
@@ -26,7 +27,9 @@ def normalize_parcel(
     Post has already localised in the reply.
     """
     tracking_code = str(summary.get("sendungsnummer") or "")
-    label = summary.get("bezeichnung") or None
+    auth_sender = (auth_detail or {}).get("sender") or None
+    auth_alias = (auth_detail or {}).get("shipmentAlias") or None
+    label = summary.get("bezeichnung") or auth_alias or None
     url = TRACKING_URL.format(tracking_code=tracking_code)
 
     if detail is None:
@@ -41,7 +44,7 @@ def normalize_parcel(
             eta_end=None,
             eta_time=None,
             eta_text=None,
-            sender=None,
+            sender=auth_sender,
             weight=None,
             dimensions=None,
             last_event=None,
@@ -64,7 +67,7 @@ def normalize_parcel(
         eta_end=_parse_dt(eta.get("endDate")),
         eta_time=eta.get("startTime"),
         eta_text=detail.get("estimatedDeliveryDateText"),
-        sender=shipper.get("name"),
+        sender=shipper.get("name") or auth_sender,
         weight=_as_float(detail.get("weight")),
         dimensions=_dimensions(detail.get("dimensions")),
         last_event=_event_projection(event, language),
